@@ -1,0 +1,41 @@
+
+name: Build MEHFIL USB MIC APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MEHFIL_USB_MIC_PACK_V1.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project ZIP
+        run: |
+          unzip -o MEHFIL_USB_MIC_PACK_V1.zip -d extracted
+          find extracted -name gradlew -type f
+
+      - name: Build APK
+        run: |
+          ANDROID_DIR=$(dirname "$(find extracted -name gradlew -type f | head -n 1)")
+          chmod +x "$ANDROID_DIR/gradlew"
+          cd "$ANDROID_DIR"
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MEHFIL-USB-MIC-APK
+          path: extracted/**/build/outputs/apk/debug/*.apk
